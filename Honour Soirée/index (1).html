@@ -1,0 +1,516 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>Dinner Night Honours</title>
+<meta name="claude:search" content="A nomination app for a church dinner night at Light Nation Ile-Ife. Members view The Honour Soirée flyer over a soft video backdrop, browse award categories, type in nominees and look through stewards by department. A dark design with champagne gold.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap">
+<style>
+/* One candlelit look: a single column app, menu-card award list, quiet gold rules, orange used only for action */
+:root{
+ color-scheme:dark;
+ --bg:#0e0a06; --surface:rgba(28,19,11,.76); --surface2:rgba(46,31,15,.76); --solid:#1a120a; --glow:rgba(176,128,40,.30);
+ --ivory:#f4ecdf; --muted:#b4a596; --gold:#dab66c; --gold2:#f1dca4; --line:rgba(218,182,108,.28); --ember:#ff4500; --on-ember:#160a05;
+ --scrim0:rgba(14,10,6,0); --scrim1:rgba(14,10,6,.62);
+ --display:"Cormorant Garamond",Garamond,Georgia,serif; --body:"Jost","Century Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ivory);font:300 15.5px/1.65 var(--body);-webkit-font-smoothing:antialiased;
+ background-image:radial-gradient(90% 45% at 50% 0,var(--glow),var(--scrim0) 70%);background-attachment:fixed}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;line-height:1.12;text-wrap:balance}
+h1{font-size:40px}h2{font-size:30px}h3{font-size:21px}
+p{margin:0}
+.wrap{max-width:560px;margin:0 auto;padding-block:20px 120px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:11.5px;font-weight:400;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.rule{width:44px;height:1px;background:var(--gold);margin:14px auto;opacity:.7}
+.view{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+.rise{animation:fade .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*110ms)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 26px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:12.5px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ivory);transition:border-color .2s,background .2s,transform .2s}
+.btn:hover{border-color:var(--gold)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(100deg,var(--gold),var(--gold2) 50%,var(--gold));border-color:var(--gold);color:var(--on-ember);font-weight:500}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.block{width:100%}
+.field{display:block;width:100%;background:var(--solid);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;font-weight:300}
+.field:focus{border-color:var(--gold);outline:none}
+textarea.field{min-height:150px;resize:vertical;line-height:1.55}
+label.lbl{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.pick{margin-top:8px}
+/* background film */
+.film{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.film video{width:100%;height:100%;object-fit:cover;opacity:.4;filter:sepia(.35) saturate(1.1);transition:opacity .9s}
+.film::after{content:"";position:absolute;inset:0;background:radial-gradient(100% 70% at 50% 55%,var(--scrim0),var(--scrim1)),linear-gradient(var(--scrim1),var(--scrim0) 30% 65%,var(--bg))}
+.film.dim video{opacity:.15}
+#wrap{position:relative;z-index:1}
+.sound{position:fixed;z-index:6;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--solid);display:grid;place-items:center;padding:0;opacity:.82}
+.sound svg{width:19px;height:19px;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sound[aria-pressed=true] .off,.sound[aria-pressed=false] .on{display:none}
+/* welcome */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#v-welcome{text-align:center}
+.flyer{position:relative;margin:clamp(8px,6vh,56px) -8px 0;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 60px var(--glow);animation:unveil 1.4s cubic-bezier(.2,.7,.2,1) both}
+.flyer img{display:block;width:100%;height:auto}
+.flyer::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,244,214,.22),transparent);animation:sheen 8s ease-in-out 1.6s infinite}
+@keyframes unveil{from{opacity:0;transform:scale(.95)}}
+.host{margin-top:30px;font-family:var(--display);font-style:italic;font-size:22px;color:var(--gold2)}
+.when{margin-top:6px;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.where{margin:8px auto 0;max-width:34ch;font-size:14px;color:var(--muted)}
+.actions{display:grid;gap:10px;margin:30px auto 0;max-width:420px}
+.section{margin-top:46px}
+.note{font-size:13.5px;color:var(--muted);margin-top:8px;min-height:1em}
+.note.bad{color:var(--ivory);border-left:2px solid var(--ember);padding-left:10px;text-align:left}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+/* awards */
+.banner{position:relative;height:178px;border-radius:14px;overflow:hidden;margin-bottom:22px}
+.banner img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.banner .shade{position:absolute;inset:0;background:linear-gradient(var(--scrim0),var(--bg))}
+.banner .title{position:absolute;left:0;right:0;bottom:6px;text-align:center}
+.menu{display:grid;gap:12px;margin-top:22px;padding:0;list-style:none}
+.cat{border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,var(--surface2),var(--surface));overflow:hidden;position:relative}
+.cat::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,var(--scrim0),rgba(244,236,223,.07),var(--scrim0));animation:sheen 7s ease-in-out infinite;animation-delay:calc(var(--i)*.55s + 1s);pointer-events:none}
+@keyframes sheen{0%{left:-60%}28%,100%{left:130%}}
+.cat>button{display:flex;align-items:center;gap:16px;width:100%;background:none;border:0;padding:17px 18px;text-align:left}
+.cat svg{flex:none;width:46px;height:46px;padding:10px;border-radius:50%;border:1px solid var(--line);fill:none;stroke:var(--gold);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.cat svg *{stroke-dasharray:1;animation:draw 1.5s ease both;animation-delay:calc(var(--i)*130ms + .25s)}
+@keyframes draw{from{stroke-dashoffset:1}}
+.cat .t{flex:1;min-width:0}
+.cat h3{font-weight:600}
+.cat small{display:block;font-size:13.5px;color:var(--muted);line-height:1.45;margin-top:2px;overflow-wrap:anywhere}
+.cat.done small{color:var(--gold)}
+.chev{width:8px;height:8px;border-right:1px solid var(--gold);border-bottom:1px solid var(--gold);transform:rotate(45deg);transition:transform .25s;flex:none}
+.cat.open .chev{transform:rotate(225deg)}
+.cat .body{padding:0 18px 18px;animation:fade .35s ease both}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;font-size:13.5px}
+.chip[aria-pressed=true]{background:var(--ivory);border-color:var(--ivory);color:var(--bg);font-weight:400}
+.submitbar{margin-top:22px;text-align:center}
+.progress{height:1px;background:var(--line);margin:0 0 16px}
+.progress i{display:block;height:1px;background:var(--ember);transition:width .4s}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:22px 20px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:300 14px/1.7 var(--body);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;margin:16px 0;text-align:left;user-select:all}
+/* stewards */
+.dept{margin-top:30px}
+.dept header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.dept header span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 18px;margin:0;padding:0;list-style:none}
+.people li{display:flex;align-items:center;gap:13px;padding:11px 0;min-width:0;overflow-wrap:anywhere}
+.mono{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:600 15px var(--display);color:var(--gold)}
+.ghost{height:9px;border-radius:5px;background:var(--surface2);width:62%}
+#deptChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+#deptChips .chip{flex:none}
+/* name picker */
+.choose{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:50px}
+.choose span{min-width:0;overflow-wrap:anywhere;color:var(--muted)}.choose.set span{color:var(--ivory)}
+.choose i,.dhead i{flex:none;width:8px;height:8px;border-right:1px solid var(--gold);border-bottom:1px solid var(--gold);transform:rotate(45deg);transition:transform .25s}
+.picker{position:fixed;inset:auto 0 0;margin:0 auto;padding:0;width:100%;max-width:560px;height:84%;max-height:84%;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;background:var(--solid);color:var(--ivory)}
+.picker[open]{display:flex;flex-direction:column;animation:fade .3s ease both}
+.picker::backdrop{background:rgba(5,3,1,.74)}
+.phead{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.phead>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.plist{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.dhead,.person{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:none;border:0;text-align:left}
+.dhead{padding:15px 2px;border-bottom:1px solid var(--line);font:600 20px var(--display)}
+.dhead small{margin-left:auto;font:300 13px var(--body);color:var(--muted)}
+.dhead[aria-expanded=true]{color:var(--gold2)}.dhead[aria-expanded=true] i{transform:rotate(225deg)}
+.person{padding:11px 10px 11px 16px;border-bottom:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
+.person[aria-pressed=true]{color:var(--gold2);font-weight:400}.person[aria-pressed=true]::after{content:"\2713"}
+/* committee */
+.block{margin-top:16px}
+.tally{margin-top:18px}
+.tally ol{list-style:none;margin:6px 0 0;padding:0}
+.tally li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tally li span:first-child{min-width:0;overflow-wrap:anywhere}
+/* tabs */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--solid);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;max-width:560px;margin:0 auto}
+nav a{flex:1;text-align:center;padding:17px 2px 16px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;position:relative}
+nav a[aria-current=page]{color:var(--ivory)}
+nav a[aria-current=page]::before{content:"";position:absolute;top:-1px;left:50%;width:26px;margin-left:-13px;height:2px;background:var(--ember)}
+@media (min-width:920px){
+ .wrap.wide{max-width:860px}
+ .flyer{margin-top:8px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head><body><div class="film" id="film"><video id="bg" src="bg.mp4" poster="poster.jpg" muted autoplay loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
+<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Turn sound on">
+ <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg>
+ <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+</button>
+<main class="wrap wide" id="wrap">
+ <section class="view" id="v-welcome">
+  <h1 class="sr" id="evTitle">The Honour Soirée</h1>
+  <div class="flyer"><img id="coverImg" src="flyer.jpg" width="1280" height="714" alt="Flyer for The Honour Soirée, a dinner night by Light Nation Ile-Ife, 20 December 2026"></div>
+  <p class="host rise" style="--i:3" id="evTag">A Dinner Night</p>
+  <p class="when rise" style="--i:4" id="evWhen">Sunday, 20 December 2026</p>
+  <p class="where rise" style="--i:5" id="evVenue">Raph Hall Excellence Hostel, adjacent Mayfair Hotels, Mayfair, Ile-Ife, Osun State</p>
+  <div class="actions rise" style="--i:6">
+   <a class="btn primary" href="#awards">Make your nominations</a>
+   <a class="btn" href="#stewards">Meet the stewards</a>
+  </div>
+ </section>
+
+ <section class="view" id="v-awards" hidden>
+  <div class="banner"><img src="banner.jpg" alt=""><div class="shade"></div>
+   <div class="title"><p class="eyebrow">The honours</p><h2>Award categories</h2></div></div>
+  <div id="ballot">
+   <p class="center muted">Tap an award and choose a name from the stewards list.</p>
+   <ul class="menu" id="menu"></ul>
+   <div class="submitbar">
+    <div class="progress"><i id="bar" style="width:0"></i></div>
+    <button class="btn primary block" id="submit" disabled>Submit nominations</button>
+    <p class="note" id="count">No names chosen yet.</p>
+   </div>
+  </div>
+  <div class="card center view" id="done" hidden></div>
+ </section>
+
+ <section class="view" id="v-stewards" hidden>
+  <div class="center"><p class="eyebrow">Our family</p><h2>The stewards</h2><div class="rule"></div></div>
+  <p class="note center" id="total" style="margin:0 0 14px"></p>
+  <input class="field" id="search" type="search" placeholder="Search a name" aria-label="Search stewards by name">
+  <div class="chips" id="deptChips"></div>
+    <div id="depts"></div>
+ </section>
+
+ <section class="view" id="v-committee" hidden>
+  <div class="center"><p class="eyebrow">Only editors see this</p><h2>Committee room</h2><div class="rule"></div></div>
+
+  <div class="card block">
+   <h3>The evening</h3>
+   <label class="lbl" for="fTitle">Title</label><input class="field" id="fTitle" maxlength="40">
+   <label class="lbl" for="fTag">Theme line</label><input class="field" id="fTag" maxlength="70">
+   <label class="lbl" for="fDate">Date and time</label><input class="field" id="fDate" maxlength="60" placeholder="As it should read">
+   <label class="lbl" for="fVenue">Venue</label><input class="field" id="fVenue" maxlength="60">
+   <label class="lbl" for="fWa">Committee WhatsApp number, with country code</label><input class="field" id="fWa" inputmode="tel" maxlength="20" placeholder="234…">
+   <div class="chips"><button class="btn primary" id="saveEvent" disabled>Save details</button>
+    <label class="btn">Change flyer<input type="file" id="coverFile" accept="image/png,image/jpeg,image/webp"></label>
+    <label class="btn">Change video<input type="file" id="videoFile" accept="video/mp4,video/webm"></label></div>
+   <p class="note" id="eventNote" role="status"></p>
+  </div>
+
+  <div class="card block">
+   <h3>Stewards list</h3>
+   <p class="note">Write a department on its own line, then one name per line. Leave an empty line before the next department.</p>
+   <textarea class="field block" id="fStewards" placeholder="Choir&#10;First name&#10;Second name&#10;&#10;Ushering&#10;First name"></textarea>
+   <div class="block"><button class="btn primary" id="saveStewards" disabled>Save list</button></div>
+   <p class="note" id="stewNote" role="status"></p>
+  </div>
+
+  <div class="card block">
+   <h3>Nominations so far</h3>
+   <p class="note" id="ballotCount">No nominations yet.</p>
+   <div id="tally"></div>
+   <label class="lbl" for="fImport">Add ballots received on WhatsApp</label>
+   <textarea class="field" id="fImport" placeholder="Paste one or many ballot messages here"></textarea>
+   <div class="chips"><button class="btn primary" id="importBtn">Add to count</button><button class="btn" id="copyResults">Copy results</button><button class="btn" id="clearBtn">Clear all</button></div>
+   <p class="note" id="importNote" role="status"></p>
+  </div>
+ </section>
+</main>
+
+<dialog class="picker" id="picker" aria-labelledby="pickTitle">
+ <div class="phead"><div><h3 id="pickTitle"></h3><button class="chip" type="button" id="pickClose">Close</button></div>
+  <input class="field" id="pickSearch" type="search" placeholder="Search a name" aria-label="Search names" autocomplete="off">
+  <button class="chip pick" type="button" id="pickClear">Remove my choice</button></div>
+ <div class="plist" id="pickList" tabindex="-1"></div>
+</dialog>
+<nav aria-label="Sections"><div>
+ <a href="#welcome">Welcome</a><a href="#awards">Awards</a><a href="#stewards">Stewards</a><a href="#committee" id="navAdmin" hidden>Committee</a>
+</div></nav>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const CATS=[
+ {id:'dancer',name:'Best Dancer',line:'The one who owns the floor',icon:'<path pathLength="1" d="M9 18V5l12-2v13"/><circle pathLength="1" cx="6" cy="18" r="3"/><circle pathLength="1" cx="18" cy="16" r="3"/>'},
+ {id:'diligent',name:'Most Diligent',line:'Serves with care, seen or unseen',icon:'<circle pathLength="1" cx="12" cy="9" r="6"/><path pathLength="1" d="M8.5 14 7 22l5-3 5 3-1.5-8"/>'},
+ {id:'punctual',name:'Most Punctual & Consistent',line:'Always on time, always there',icon:'<circle pathLength="1" cx="12" cy="12" r="9.5"/><path pathLength="1" d="M12 6.5V12l3.8 2.4"/>'},
+ {id:'dressedM',name:'Best Dressed, Male',line:'The gentleman with the finest style',icon:'<path pathLength="1" d="M2.5 7 10 10.5v3L2.5 17zM21.5 7 14 10.5v3l7.5 3.5z"/><path pathLength="1" d="M10 9.8h4v4.4h-4z"/>'},
+ {id:'dressedF',name:'Best Dressed, Female',line:'The lady with the finest style',icon:'<path pathLength="1" d="M9 2.5 10 7h4l1-4.5"/><path pathLength="1" d="m10 7-1 5-4.5 9.5h15L15 12l-1-5M9 12h6"/>'}
+];
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwQm0aBTMrNESBCTNzeVA454WtVMbtTvBCuFMxYmC2fRXalzSvyChq6xd5yBAt7K4Tm-A/exec';
+const ROSTER={"Media":["Ahmed Emiola|M","Ibironke Oluwafunke Grace|F","Akinwole Praise|M","Okonji Amabel Onyinyechukwu|F","Adedire Fadekemi Kehinde|F","Awowole Adesewa Oluwaseun|F","Kolade Favour Olayinka|F","Comfort Oluwaferanmi|F","Adebambo Adebayo|M","Okunade Joy Oluwafemi|F","Olufemi Evans Ademilua|M","Obisesan Victor Timilehin|M","Paulson Mirabel|F","Olajide Deborah|F","Elufisan OluwaTosin Samuel|M","Mbamalu Ariel|M","Bamigboye Dolapo Timilehin|M","Idowu Simon Oluwanifemi|M","David Ayomide Adejare|M","Ariyo Isaac Ojukotimi|M","Adefemi Marvelous Adedolapo|F","Ambali Oluwaferanmi|F","Ogunsola Oluwakemi Beatrice|F","Apara Isaac Timilehin|M","Ajayi Inioluwa|M"],"Streams of Life":["Falokun Victoria Olayinka|F","Olarinoye Samuel|M","Lawal Jeremiah|M","Akangbe Ayooluwa|M","Hannaniel Blessing|F","Oladotun Anthony|M","Balogun Felicia Abimbola|F","Olorunnisola Oluwatayo|M","Adesina Blessing Mary|F","Ajewole Samson Tosin|M","Ganiyu Esther Oluwafikunolami|F","Makanjuola Teniola|F","Sijuwola Damilotun|M","Oluwafemi Oyindamola Precious|F","Adesiyan Oluwatobi Samuel|M","Atitebi Enoch Ayobami|M","Adetula Joshua Oluwajomiloju|M"],"Christos Army":["Chioma Jeremiah|F","Oludele Oreoluwa|M","Fadeyi Dorcas|F","Gbadegun Isaac|M","Effiong Victor|M","Adeboye Deborah|F","Taiwo Taiwo|F","Oluwatobiloba Imoleayo Aworeni|F","Adeyanju Elijah|M","Adesewa Akinbola|F","Esther Olalekan|F","Issa Oluwatomisin|F","Emmanuel Brown|M"],"Prayer":["Oyewusi Oluwatimilehin Oyindamola|F","Olubere Love ThankGod|F","Adewoyin Taiwo Olanike|F","Johnbosco Timilehin Pius|M","Adebunmi Adebusola|F","Adetoro Priscilla Toluwalope|F","Ekundayo Elizabeth Kemisola|F","Joshua Favour Ojonekwu|M","Godwin Oluponmile|M","Abolarin Abosede Gloria|F","Adeboye Deborah|F","Adedara Theophilus|M","Abe Thomas Inioluwa|F","Osungbure Eunice Christiana|F","Dorcas Eze|F","Osanyinbi Kehinde|F","Ilori Ebunoluwa Temiladeogo|F","Adesokan Oluwagbeminiyi Grace|F","Adeduro Ayomibosola Oluwanifemi|F","Ayotunde Falode|M","Igbon Moses|M"],"Evangelism":["Ibironke Oluwafunke Grace|F","Joyce Adesola Adedoja|F","Akintola Precious|F","Lois Olaniyan|F"],"Hall Leaders":["Ibironke Oluwafunke Grace|F","Joyce Adesola Adedoja|F","Adegbayi Oluwafemisire|F","Joshua Favour Ojonekwu|M","Yusuf Ruth Ifeoluwa|F","Olaosebiomo Blessing|F","Okonji Amabel Onyinyechukwu|F","Emmanuel Ogabor|M","Abolarin Abosede Gloria|F"],"Welfare":["Lawal Taiwo Tobiloba|F","Akinniyi Dominion Mojubaoluwa|F","Adefuye Eniola|F","Adewuyi Roseline|F","Ranti Okougha|F","Johnson Faith|F","Fasanya Temitayo Odunayo|F","Joseph Queen|F"],"Hospitality":["Akinbola Oyinkansola|F","Adedire Folakemi|F","Abigeal Sunday|F","Oyinkansola Abiodun Hammed|F","Oluwaferanmi Balogun|F"],"Protocol":["Komolafe Oluwabukunmi|F","Oluwabori Caroline|F","Udousoro Victoria|F","Okunola Oluwadarasimi|F","Odunlami Oluwapelumi Abigeal|F","Enokela Eleojo|F","Iyanda Temitope Odunayo|F","Omotoso Oreoluwa Comfort|F","Bola Boluwatife Olasunmbo|F","Ayanwole Joseph Oluwaferanmi|M","Akobo Christiana Divine|F","Alabi Dominion Gladys|F"],"Pastor's Protocol":["Daniel Odigie|M"],"Sanitation":["Fadeyi Dorcas|F","Balogun Oluwatobiloba|M","Olatunji Eniitan Oluwaseun|F","Raimi Olanrewaju|M","Issa Oluwatomisin|F","Adefemi Oluwaseunfunmi|F","Emmanuel Brown|M","Olufayo Daniel|M","Oladipupo Precious|F","Ofortishe Glory|M","Olasupo Oluwatoyin|F","Afolabi Damilare|M","Jairus Miracle|M"],"Follow Up":["Lydia Djossou-Akande|F","Toyin Oke|F","Oluwalere Eunice Jesudara|F","Olushola Kuti|F","Owolabi Samuel|M","Bukola Alagbada|F","Yusuf Ruth Ifeoluwa|F","Abolaji Esther Ogunpola|F","Lawal Kehinde Oluwatomisin|F","Samuel Oluwafemi|M","Wuraola|F"],"Children":["Aanuoluwa Marcus|F","Janet Oluwatimilehin Yaya|F","Ruth Oluwatobi Pius|F","Iretomiwa Olatunji|F","Oluwatosin Blessing Omodadepo|F"],"Marshal":["Joshua Favour Ojonekwu|M","Eniafe Adeolu Elijah|M","Samuel Abiodun|M","Olufayo Daniel|M","Emmanuel Olarinoye|M","Daniel Odigie|M"]};
+const GENDER=new Map(),BASE=Object.entries(ROSTER).map(([name,list])=>({name,members:list.map(x=>{const [n,g]=x.split('|');GENDER.set(n,g);return n}).sort((a,b)=>a.localeCompare(b))}));
+const DEF={title:'The Honour Soirée',tagline:'A Dinner Night',date:'Sunday, 20 December 2026',venue:'Raph Hall Excellence Hostel, adjacent Mayfair Hotels, Mayfair, Ile-Ife, Osun State',whatsapp:'',videoId:'',coverId:''};
+
+let ev={...DEF},departments=BASE,ballots=[],db=null,uid=null,assets=null,isAdmin=false;
+let names=store.get('dn-names')||{},openCat=null,filter='';
+let ref=store.get('dn-ref');if(!ref){ref=Math.random().toString(36).slice(2,8).toUpperCase();store.set('dn-ref',ref)}
+
+/* routing */
+function route(){
+ let v=location.hash.slice(1);
+ if(!['welcome','awards','stewards','committee'].includes(v)||(v==='committee'&&!isAdmin))v='welcome';
+ for(const id of ['welcome','awards','stewards','committee'])$('v-'+id).hidden=id!==v;
+ $('wrap').classList.toggle('wide',v==='welcome');
+ $('film').classList.toggle('dim',v!=='welcome');
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* awards */
+function summary(){
+ const n=CATS.filter(c=>(names[c.id]||'').trim()).length;
+ $('bar').style.width=n/CATS.length*100+'%';
+ $('submit').disabled=!n;
+ $('count').textContent=n?n+' of '+CATS.length+' awards chosen.':'No names chosen yet.';
+}
+function buildMenu(){
+ CATS.forEach((c,i)=>{
+  const li=el('li','cat rise');li.style.setProperty('--i',i);
+  const head=el('button');head.type='button';head.setAttribute('aria-expanded','false');
+  head.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+c.icon+'</svg>';
+  const t=el('span','t'),h=el('h3',null,c.name),s=el('small');t.append(h,s);head.append(t,el('span','chev'));
+  const body=el('div','body');body.hidden=true;
+  const box=el('button','field choose'),chosen=el('span');box.type='button';box.id='n-'+c.id;box.append(chosen,el('i'));
+  body.append(box);li.append(head,body);$('menu').append(li);
+  const paint=()=>{const v=names[c.id]||'';li.classList.toggle('done',!!v);s.textContent=v||c.line;
+   chosen.textContent=v||'Choose a name';box.classList.toggle('set',!!v);box.setAttribute('aria-label',(v?'Change nominee for ':'Choose a nominee for ')+c.name)};
+  painters.push(paint);
+  box.onclick=()=>openPicker(c);
+  const toggle=on=>{body.hidden=!on;li.classList.toggle('open',on);head.setAttribute('aria-expanded',on)};
+  head.onclick=()=>{const on=body.hidden;if(openCat&&openCat!==toggle)openCat(false);toggle(on);openCat=on?toggle:null};
+  paint();
+ });
+ summary();
+}
+
+/* name picker: departments first, names inside; only listed stewards can be chosen */
+const painters=[];let pickCat=null,openDept='';
+const fits=(cat,n)=>!(cat==='dressedM'&&GENDER.get(n)==='F')&&!(cat==='dressedF'&&GENDER.get(n)==='M');
+const listed=(cat,n)=>fits(cat,n)&&departments.some(d=>d.members.includes(n));
+function repaint(){painters.forEach(p=>p());summary()}
+function prune(){
+ const gone=CATS.filter(c=>names[c.id]&&!listed(c.id,names[c.id]));
+ gone.forEach(c=>delete names[c.id]);
+ if(gone.length){store.set('dn-names',names);repaint()}
+ return gone.length;
+}
+function choose(name){
+ if(name)names[pickCat.id]=name;else delete names[pickCat.id];
+ store.set('dn-names',names);repaint();$('picker').close();
+}
+function paintPicker(){
+ const q=$('pickSearch').value.trim().toLowerCase(),box=$('pickList');box.textContent='';
+ departments.forEach(d=>{
+  const all=d.members.filter(n=>fits(pickCat.id,n)),found=all.filter(n=>n.toLowerCase().includes(q));
+  if(!found.length)return;
+  const open=!!q||openDept===d.name;
+  const h=el('button','dhead');h.type='button';h.setAttribute('aria-expanded',open);h.append(el('span',null,d.name),el('small',null,found.length),el('i'));
+  h.onclick=()=>{if(q)return;openDept=open?'':d.name;paintPicker();
+   const now=[...box.querySelectorAll('.dhead')].find(x=>x.firstChild.textContent===d.name);
+   if(now)box.scrollTop+=now.getBoundingClientRect().top-box.getBoundingClientRect().top};
+  box.append(h);
+  if(open)found.forEach(n=>{const b=el('button','person',n);b.type='button';b.setAttribute('aria-pressed',names[pickCat.id]===n);b.onclick=()=>choose(n);box.append(b)});
+ });
+ if(!box.children.length)box.append(el('p','note center','No steward matches that search.'));
+}
+function openPicker(c){
+ pickCat=c;openDept='';$('pickTitle').textContent=c.name;$('pickSearch').value='';$('pickClear').hidden=!names[c.id];
+ paintPicker();$('picker').showModal();$('pickList').scrollTop=0;$('pickList').focus({preventScroll:true});
+}
+$('pickSearch').oninput=paintPicker;
+$('pickClose').onclick=()=>$('picker').close();
+$('pickClear').onclick=()=>choose('');
+$('picker').onclick=e=>{if(e.target===$('picker'))$('picker').close()};
+addEventListener('hashchange',()=>$('picker').close());
+const ballotText=()=>[ev.title+' nominations',...CATS.filter(c=>(names[c.id]||'').trim()).map(c=>c.name+': '+names[c.id].trim()),'Ballot ref: '+ref].join('\n');
+function copy(text,btn,fallback){
+ const fail=()=>{if(fallback){const r=document.createRange();r.selectNodeContents(fallback);const s=getSelection();s.removeAllRanges();s.addRange(r)}btn.textContent='Select and copy'};
+ try{navigator.clipboard.writeText(text).then(()=>btn.textContent='Copied',fail)}catch(e){fail()}
+}
+function showDone(saved){
+ const d=$('done');d.textContent='';$('ballot').hidden=true;d.hidden=false;
+ if(saved){d.append(el('p','eyebrow','Received'),el('h2',null,'Thank you'),el('div','rule'),el('p','muted','Your nominations are in. You can change them any time before the list closes.'))}
+ else{
+  const text=ballotText(),pre=el('pre',null,text);
+  const wa=el('a','btn primary block','Send on WhatsApp');wa.target='_blank';wa.rel='noopener';
+  const num=String(ev.whatsapp||'').replace(/\D/g,'');wa.href='https://wa.me/'+num+'?text='+encodeURIComponent(text);
+  const cp=el('button','btn block','Copy my ballot');cp.style.marginTop='10px';cp.onclick=()=>copy(text,cp,pre);
+  d.append(el('p','eyebrow','One more step'),el('h2',null,'Send your ballot'),el('p','muted','Your nominations are not counted until you send this to the committee.'),pre,wa,cp);
+ }
+ const back=el('button','btn','Edit my names');back.style.marginTop='18px';back.onclick=()=>{d.hidden=true;$('ballot').hidden=false};
+ d.append(el('div'),back);
+}
+$('submit').onclick=async()=>{
+ if(prune()){$('count').textContent='A chosen name is no longer on the list. Please choose again.';return}
+ const b=$('submit');b.disabled=true;b.textContent='Sending…';let saved=false;
+ if(db&&uid){
+  const clean={};CATS.forEach(c=>{const v=(names[c.id]||'').trim();if(v)clean[c.id]=v});
+  try{await db.doc('ballots/'+uid).set({names:clean,at:new Date().toISOString()});saved=true}catch(e){}
+ }
+ else if(SHEET_URL){
+  try{const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify({ref,names})});saved=(await r.json()).ok===true}catch(e){}
+ }
+ b.textContent='Submit nominations';b.disabled=false;showDone(saved);
+};
+
+/* stewards */
+function paintStewards(){
+ const q=$('search').value.trim().toLowerCase();
+ if(filter&&!departments.some(d=>d.name===filter))filter='';
+ const chips=$('deptChips');chips.textContent='';
+ ['',...departments.map(d=>d.name)].forEach(n=>{const b=el('button','chip',n||'All');b.type='button';b.setAttribute('aria-pressed',filter===n);b.onclick=()=>{filter=n;paintStewards()};chips.append(b)});
+ $('total').textContent=new Set(departments.flatMap(d=>d.members)).size+' stewards · '+departments.filter(d=>d.name!=='Other Stewards').length+' departments';
+ const box=$('depts');box.textContent='';let shown=0;
+ departments.forEach((d,i)=>{
+  if(filter&&d.name!==filter)return;
+  const m=d.members.filter(x=>x.toLowerCase().includes(q));
+  if(!m.length)return;shown++;
+  const s=el('div','dept rise');s.style.setProperty('--i',Math.min(i,5));
+  const h=el('header');h.append(el('h3',null,d.name),el('span',null,m.length+(m.length===1?' steward':' stewards')));
+  const ul=el('ul','people');
+  m.forEach(x=>{const li=el('li');li.append(el('span','mono',x.split(/\s+/).slice(0,2).map(w=>[...w][0]).join('').toUpperCase()),el('span',null,x));ul.append(li)});
+  s.append(h,ul);box.append(s);
+ });
+ if(!shown)box.append(el('p','note center',q?'No steward matches that search.':'The stewards list is coming soon.'));
+}
+$('search').oninput=paintStewards;
+const parseList=t=>t.split(/\n\s*\n/).map(block=>{const l=block.split('\n').map(x=>x.replace(/^\s*(\d+[.)]|[-•*])\s*/,'').trim()).filter(Boolean);return l.length?{name:l[0].replace(/:$/,''),members:l.slice(1)}:null}).filter(d=>d&&d.members.length);
+const listText=()=>departments.map(d=>[d.name,...d.members].join('\n')).join('\n\n');
+
+/* event */
+const FIELDS={fTitle:'title',fTag:'tagline',fDate:'date',fVenue:'venue',fWa:'whatsapp'};
+const okId=id=>/^[0-9a-f]{32}$/.test(id||'');
+function paintEvent(){
+ $('evTitle').textContent=ev.title||DEF.title;
+ for(const [id,k] of [['evTag','tagline'],['evWhen','date'],['evVenue','venue']]){$(id).textContent=ev[k]||'';$(id).hidden=!ev[k]}
+ const cover=okId(ev.coverId)?'/_blob/'+ev.coverId:'flyer.jpg';if($('coverImg').getAttribute('src')!==cover)$('coverImg').src=cover;
+ const film=okId(ev.videoId)?'/_blob/'+ev.videoId:'bg.mp4';if($('bg').getAttribute('src')!==film){$('bg').src=film;play()}
+ for(const [f,k] of Object.entries(FIELDS))if(!$(f).dataset.dirty&&document.activeElement!==$(f))$(f).value=ev[k]||'';
+}
+/* sound: starts muted, one small button turns it on */
+const bg=$('bg'),still=matchMedia('(prefers-reduced-motion: reduce)');
+bg.muted=true;
+function play(){if(still.matches&&bg.muted)return bg.pause();const p=bg.play();if(p)p.catch(()=>{})}
+$('sound').onclick=()=>{bg.muted=!bg.muted;const on=!bg.muted;$('sound').setAttribute('aria-pressed',on);$('sound').setAttribute('aria-label',on?'Turn sound off':'Turn sound on');play()};
+addEventListener('pointerdown',play,{once:true});
+document.addEventListener('visibilitychange',()=>document.hidden?bg.pause():play());
+Object.keys(FIELDS).forEach(f=>$(f).oninput=()=>$(f).dataset.dirty=1);
+$('coverImg').onerror=()=>{if($('coverImg').getAttribute('src')!=='flyer.jpg')$('coverImg').src='flyer.jpg'};
+$('bg').onerror=()=>{if($('bg').getAttribute('src')!=='bg.mp4'){$('bg').src='bg.mp4';play()}};
+let eventReady=false,stewReady=false;
+async function saveEvent(patch,note){
+ if(!db||!eventReady){note.textContent='Still connecting. Try again in a moment.';return false}
+ try{await db.doc('content/event').set({...ev,...patch});ev={...ev,...patch};paintEvent();return true}
+ catch(e){note.textContent='That did not save. Check that you have editing access and try again.';return false}
+}
+$('saveEvent').onclick=async()=>{
+ const p={};for(const [f,k] of Object.entries(FIELDS))p[k]=$(f).value.trim();
+ if(await saveEvent(p,$('eventNote'))){Object.keys(FIELDS).forEach(f=>delete $(f).dataset.dirty);$('eventNote').textContent='Saved.'}
+};
+async function upload(input,key,note){
+ const file=input.files[0];input.value='';if(!file||!assets)return;
+ note.classList.remove('bad');
+ const fail=m=>{note.textContent=m;note.classList.add('bad')};
+ if(!eventReady)return fail('Still connecting. Try again in a moment.');
+ if(file.size>32*1024*1024)return fail('This file is '+Math.ceil(file.size/1048576)+' MB. The limit is 32 MB, so trim or compress it first.');
+ note.textContent='Uploading. Keep this page open.';
+ try{const r=await assets.upload(file);if(await saveEvent({[key]:r.id},note))note.textContent='Uploaded.';}
+ catch(e){fail(e&&e.message?e.message:'The upload did not finish. Try again.')}
+}
+$('videoFile').onchange=e=>upload(e.target,'videoId',$('eventNote'));
+$('coverFile').onchange=e=>upload(e.target,'coverId',$('eventNote'));
+$('saveStewards').onclick=async()=>{
+ const list=parseList($('fStewards').value),n=$('stewNote');
+ if(!list.length&&$('fStewards').value.trim()){n.textContent='Each department needs a title line followed by at least one name.';return}
+ try{await db.doc('content/stewards').set({departments:list});delete $('fStewards').dataset.dirty;n.textContent='Saved '+list.length+' departments, '+list.reduce((a,d)=>a+d.members.length,0)+' names.'}
+ catch(e){n.textContent='That did not save. Try again.'}
+};
+$('fStewards').oninput=()=>$('fStewards').dataset.dirty=1;
+
+/* committee tally */
+function tally(){
+ return CATS.map(c=>{const m=new Map();
+  ballots.forEach(b=>{const raw=String((b.names||{})[c.id]||'').replace(/\s+/g,' ').trim();if(!raw)return;const k=raw.toLowerCase(),r=m.get(k)||{name:raw,n:0};r.n++;m.set(k,r)});
+  return {cat:c,rows:[...m.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name))}});
+}
+function paintTally(){
+ $('ballotCount').textContent=ballots.length?ballots.length+(ballots.length===1?' ballot':' ballots')+' counted.':'No nominations yet.';
+ const box=$('tally');box.textContent='';if(!ballots.length)return;
+ tally().forEach(t=>{const d=el('div','tally');d.append(el('p','eyebrow',t.cat.name));const ol=el('ol');
+  t.rows.slice(0,6).forEach(r=>{const li=el('li');li.append(el('span',null,r.name),el('span',null,r.n));ol.append(li)});
+  if(!t.rows.length)ol.append(el('li','muted','No names yet'));d.append(ol);box.append(d)});
+}
+function parseBallots(text){
+ const out=[];let cur={};
+ const close=r=>{if(Object.keys(cur).length)out.push({ref:r||Math.random().toString(36).slice(2,8).toUpperCase(),names:cur});cur={}};
+ text.split('\n').forEach(line=>{
+  const l=line.replace(/^\s*\[[^\]]*\]\s*[^:]+:\s*/,'').replace(/\*/g,'').trim();
+  const r=l.match(/^Ballot ref:\s*([A-Za-z0-9]+)/i);if(r)return close(r[1].toUpperCase());
+  const c=CATS.find(c=>l.toLowerCase().startsWith(c.name.toLowerCase()+':'));
+  if(c){if(cur[c.id])close();const v=l.slice(c.name.length+1).trim().slice(0,60);if(v)cur[c.id]=v}
+ });
+ close();return out;
+}
+$('importBtn').onclick=async()=>{
+ const found=parseBallots($('fImport').value),n=$('importNote');
+ if(!db){n.textContent='Still connecting. Try again in a moment.';return}
+ if(!found.length){n.textContent='No ballot found. Paste the whole message, including the award names.';return}
+ let ok=0;for(const b of found){try{await db.doc('ballots/w-'+b.ref).set({names:b.names,at:new Date().toISOString()});ok++}catch(e){break}}
+ n.textContent=ok===found.length?'Added '+ok+'. A ballot pasted twice is counted once.':'Added '+ok+' of '+found.length+'. Paste again to finish.';
+ if(ok===found.length)$('fImport').value='';
+};
+$('copyResults').onclick=e=>{
+ const text=tally().map(t=>t.cat.name+'\n'+(t.rows.map(r=>r.name+' ('+r.n+')').join('\n')||'No names')).join('\n\n');
+ const pre=el('pre',null,text);$('importNote').textContent='';$('importNote').append(pre);copy(text,e.target,pre);
+};
+let armed=0;
+$('clearBtn').onclick=async e=>{
+ const b=e.target;if(!db||!ballots.length)return;
+ if(Date.now()-armed>5000){armed=Date.now();b.textContent='Tap again to delete '+ballots.length;setTimeout(()=>b.textContent='Clear all',5000);return}
+ armed=0;b.textContent='Clear all';
+ for(const x of ballots.slice()){try{await db.doc('ballots/'+x.id).delete()}catch(err){$('importNote').textContent='Some ballots were not deleted. Try again.';break}}
+};
+
+buildMenu();paintStewards();paintEvent();route();play();
+$('fStewards').value=listText();
+
+/* public site: the sheet is the live source for stewards and event details */
+function live(d){
+ if(d.stewards&&d.stewards.length){
+  const m=new Map();GENDER.clear();
+  d.stewards.forEach(([n,dep,g])=>{if(!m.has(dep))m.set(dep,new Set());m.get(dep).add(n);if(g)GENDER.set(n,g)});
+  const order=Object.keys(ROSTER),rank=x=>{const i=order.indexOf(x);return i<0?99:i};
+  departments=[...m].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,set])=>({name,members:[...set].sort((a,b)=>a.localeCompare(b))}));
+  paintStewards();
+ }
+ if(d.event){ev={...DEF,...d.event};paintEvent()}
+}
+if(!window.claude&&SHEET_URL){
+ const saved=store.get('dn-live');if(saved)live(saved);
+ fetch(SHEET_URL).then(r=>r.json()).then(d=>{if(d.ok){store.set('dn-live',d);live(d)}}).catch(()=>{});
+}
+
+prune();
+
+/* shared data */
+(async()=>{
+ if(!window.claude||!claude.use)return;
+ const [d,u,a]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')]);
+ db=d;assets=a;
+ uid=u?await u.id():null;
+ isAdmin=u?await u.canEdit():false;
+ $('navAdmin').hidden=!isAdmin;$('coverFile').parentElement.hidden=$('videoFile').parentElement.hidden=!assets;
+ route();
+ if(!db)return;
+ db.doc('content/event').onSnapshot(s=>{ev={...DEF,...(s.exists?s.data():{})};if(!s.metadata.fromCache){eventReady=true;$('saveEvent').disabled=false}paintEvent()},()=>{});
+ db.doc('content/stewards').onSnapshot(s=>{
+  departments=s.exists&&Array.isArray(s.data().departments)?s.data().departments.map(x=>({name:String(x.name),members:(x.members||[]).map(String)})):BASE;
+  if(!s.metadata.fromCache){stewReady=true;$('saveStewards').disabled=false}
+  if(!$('fStewards').dataset.dirty&&document.activeElement!==$('fStewards'))$('fStewards').value=listText();
+  paintStewards()},()=>{});
+ if(isAdmin)db.collection('ballots').onSnapshot(q=>{ballots=q.docs.map(x=>({id:x.id,...x.data()}));paintTally()},()=>{});
+ else if(uid)db.doc('ballots/'+uid).get().then(s=>{if(s.exists&&!Object.values(names).some(Boolean)){names={...s.data().names};repaint()}}).catch(()=>{});
+})();
+})();
+</script>
+</body></html>
